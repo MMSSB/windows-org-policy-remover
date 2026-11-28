@@ -1,0 +1,2585 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Windows Org Policy Remover — Documentation</title>
+  <meta name="description" content="Scan and wipe leftover 'Managed by your organization' restrictions from Windows, Microsoft Edge, and Google Chrome." />
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES
+       ========================================================================== */
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+      --nav-height: 64px;
+      --sidebar-width: 272px;
+      --toc-width: 232px;
+      --content-max-width: 820px;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-full: 9999px;
+
+      --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-smooth: 260ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Dark Mode (Default — Pure Deep Black & Neutral Gray) */
+    [data-theme="dark"] {
+      --bg-primary: #050505;
+      --bg-secondary: #0d0d0d;
+      --bg-tertiary: #121212;
+      --bg-surface-hover: #1a1a1a;
+      --bg-drawer: #0a0a0a;
+      --bg-nav: rgba(5, 5, 5, 0.9);
+      --bg-code: #090909;
+      --bg-code-header: #121212;
+
+      --border-subtle: #222222;
+      --border-strong: #333333;
+
+      --text-primary: #f5f5f5;
+      --text-secondary: #a3a3a3;
+      --text-muted: #737373;
+
+      --accent-primary: #10b981;
+      --accent-primary-hover: #34d399;
+      --accent-secondary: #e5e5e5;
+      --accent-glow: rgba(255, 255, 255, 0.05);
+      --accent-tint: rgba(16, 185, 129, 0.12);
+
+      --callout-warn-bg: rgba(245, 158, 11, 0.07);
+      --callout-warn-border: rgba(245, 158, 11, 0.32);
+      --callout-warn-text: #fbbf24;
+
+      --callout-danger-bg: rgba(239, 68, 68, 0.07);
+      --callout-danger-border: rgba(239, 68, 68, 0.32);
+      --callout-danger-text: #f87171;
+
+      --callout-info-bg: rgba(255, 255, 255, 0.04);
+      --callout-info-border: #333333;
+      --callout-info-text: #e5e5e5;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.7);
+      --shadow-md: 0 12px 32px -4px rgba(0, 0, 0, 0.85);
+      --shadow-glow: 0 0 32px rgba(255, 255, 255, 0.03);
+    }
+
+    /* Light Mode */
+    [data-theme="light"] {
+      --bg-primary: #ffffff;
+      --bg-secondary: #fafafa;
+      --bg-tertiary: #f4f4f5;
+      --bg-surface-hover: #e4e4e7;
+      --bg-drawer: #ffffff;
+      --bg-nav: rgba(255, 255, 255, 0.9);
+      --bg-code: #090909;
+      --bg-code-header: #141414;
+
+      --border-subtle: #e4e4e7;
+      --border-strong: #d4d4d8;
+
+      --text-primary: #09090b;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+
+      --accent-primary: #059669;
+      --accent-primary-hover: #047857;
+      --accent-secondary: #18181b;
+      --accent-glow: rgba(0, 0, 0, 0.05);
+      --accent-tint: rgba(5, 150, 105, 0.09);
+
+      --callout-warn-bg: #fffbeb;
+      --callout-warn-border: #f59e0b;
+      --callout-warn-text: #b45309;
+
+      --callout-danger-bg: #fef2f2;
+      --callout-danger-border: #ef4444;
+      --callout-danger-text: #b91c1c;
+
+      --callout-info-bg: #f4f4f5;
+      --callout-info-border: #d4d4d8;
+      --callout-info-text: #18181b;
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+      --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+      --shadow-glow: 0 0 28px rgba(0, 0, 0, 0.04);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE STYLES
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--nav-height) + 28px);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text-primary);
+      background-color: var(--bg-primary);
+      transition: background-color var(--transition-smooth), color var(--transition-smooth);
+    }
+
+    body {
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.drawer-open {
+      overflow: hidden;
+    }
+
+    a {
+      color: var(--accent-primary);
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+
+    a:hover {
+      color: var(--accent-primary-hover);
+    }
+
+    code:not(pre code) {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      padding: 0.18em 0.45em;
+      border-radius: var(--radius-sm);
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    /* Subtle Hero Ambient Mesh */
+    .ambient-glow {
+      position: fixed;
+      top: -180px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 900px;
+      max-width: 100vw;
+      height: 440px;
+      background: radial-gradient(ellipse at center, var(--accent-glow) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ==========================================================================
+       3. TOP STICKY NAVIGATION BAR
+       ========================================================================== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background: var(--bg-nav);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 900;
+      transition: background-color var(--transition-smooth), border-color var(--transition-smooth);
+    }
+
+    .navbar-inner {
+      max-width: 1440px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .mobile-menu-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-surface-hover);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+      min-width: 0;
+    }
+
+    .brand span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .brand:hover {
+      color: var(--text-primary);
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-primary);
+      flex-shrink: 0;
+    }
+
+    .nav-version-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-full);
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      height: 40px;
+      padding: 0 0.85rem;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 500;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-btn-primary {
+      background: #f5f5f5;
+      border-color: #f5f5f5;
+      color: #050505;
+      font-weight: 600;
+    }
+
+    [data-theme="light"] .nav-btn-primary {
+      background: #09090b;
+      border-color: #09090b;
+      color: #ffffff;
+    }
+
+    .nav-btn-primary:hover {
+      opacity: 0.9;
+      color: #050505;
+      transform: translateY(-1px);
+    }
+
+    [data-theme="light"] .nav-btn-primary:hover {
+      color: #ffffff;
+    }
+
+    .theme-toggle {
+      width: 40px;
+      padding: 0;
+    }
+
+    /* ==========================================================================
+       4. MAIN 3-COLUMN DOCUMENTATION LAYOUT & MOBILE DRAWER
+       ========================================================================== */
+    .layout-wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding-top: var(--nav-height);
+      display: grid;
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--toc-width);
+      gap: 1.5rem;
+    }
+
+    /* Left Sidebar (Desktop Sticky / Mobile Crisp Opaque Drawer) */
+    .sidebar {
+      position: sticky;
+      top: var(--nav-height);
+      height: calc(100vh - var(--nav-height));
+      overflow-y: auto;
+      padding: 1.5rem 1rem 2rem 1.25rem;
+      border-right: 1px solid var(--border-subtle);
+      background: var(--bg-primary);
+      transition: transform var(--transition-smooth), background-color var(--transition-smooth);
+    }
+
+    .drawer-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .drawer-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .drawer-close-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .drawer-close-btn:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .sidebar-search {
+      position: relative;
+      margin-bottom: 1.25rem;
+    }
+
+    .sidebar-search svg {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .sidebar-search input {
+      width: 100%;
+      height: 40px;
+      padding: 0 0.75rem 0 2.2rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .sidebar-search input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .sidebar-search input:focus {
+      border-color: var(--border-strong);
+      background: var(--bg-tertiary);
+    }
+
+    .sidebar-group {
+      margin-bottom: 1.4rem;
+    }
+
+    .sidebar-group-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 0 0.65rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .sidebar-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      min-height: 40px;
+      gap: 0.55rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+    }
+
+    .sidebar-link:hover {
+      color: var(--text-primary);
+      background: var(--bg-surface-hover);
+    }
+
+    .sidebar-link.active {
+      color: var(--text-primary);
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-strong);
+      font-weight: 600;
+    }
+
+    .sidebar-no-results {
+      display: none;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 1rem 0.5rem;
+    }
+
+    /* Backdrop sits BELOW drawer (1000 < 1001) and ABOVE navbar (1000 > 900) */
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 1000;
+    }
+
+    .sidebar-backdrop.open {
+      display: block;
+    }
+    /* Left Sidebar (Desktop Sticky / Mobile Crisp Opaque Drawer) */
+    .sidebar {
+      position: sticky;
+      top: var(--nav-height);
+      height: calc(100vh - var(--nav-height));
+      overflow-y: auto;
+      padding: 1.5rem 1rem 2rem 1.25rem;
+      border-right: 1px solid var(--border-subtle);
+      background: var(--bg-primary);
+      transition: transform var(--transition-smooth), background-color var(--transition-smooth);
+    }
+
+    .doc-section {
+      margin-bottom: 3.5rem;
+      min-width: 0;
+    }
+
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    h2.section-title {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    h3.subsection-title {
+      font-size: 1.12rem;
+      font-weight: 650;
+      color: var(--text-primary);
+      margin: 1.6rem 0 0.65rem;
+      letter-spacing: -0.015em;
+    }
+
+    p.lead {
+      font-size: clamp(0.98rem, 2.2vw, 1.08rem);
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+    }
+
+    p.body-text {
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+    }
+
+    /* ==========================================================================
+       5. HERO SECTION & BADGES
+       ========================================================================== */
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.68rem;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+    }
+
+    .badge-emerald {
+      background: var(--accent-tint);
+      border-color: rgba(16, 185, 129, 0.32);
+      color: var(--accent-primary);
+    }
+
+    .badge-neutral {
+      background: var(--bg-tertiary);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .hero-title {
+      font-size: clamp(1.85rem, 4.5vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.035em;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, var(--text-primary) 40%, var(--text-secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .btn-hero {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      min-height: 44px;
+      padding: 0.72rem 1.25rem;
+      border-radius: var(--radius-md);
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      border: 1px solid var(--border-strong);
+      text-align: center;
+    }
+
+    .btn-hero-primary {
+      background: #f5f5f5;
+      color: #050505;
+      border-color: #f5f5f5;
+      box-shadow: var(--shadow-sm);
+    }
+
+    [data-theme="light"] .btn-hero-primary {
+      background: #09090b;
+      color: #ffffff;
+      border-color: #09090b;
+    }
+
+    .btn-hero-primary:hover {
+      opacity: 0.92;
+      color: #050505;
+      transform: translateY(-2px);
+    }
+
+    [data-theme="light"] .btn-hero-primary:hover {
+      color: #ffffff;
+    }
+
+    .btn-hero-secondary {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+
+    .btn-hero-secondary:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+      transform: translateY(-2px);
+    }
+
+    /* Callouts */
+    .callout {
+      display: flex;
+      gap: 0.85rem;
+      padding: 1rem 1.15rem;
+      border-radius: var(--radius-md);
+      border: 1px solid;
+      margin: 1.25rem 0;
+      font-size: 0.92rem;
+    }
+
+    .callout-icon {
+      flex-shrink: 0;
+      margin-top: 0.15rem;
+    }
+
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      display: block;
+    }
+
+    .callout-body {
+      color: var(--text-secondary);
+      line-height: 1.6;
+      min-width: 0;
+    }
+
+    .callout-body ol, .callout-body ul {
+      margin: 0.45rem 0 0 1.25rem;
+    }
+
+    .callout-danger {
+      background: var(--callout-danger-bg);
+      border-color: var(--callout-danger-border);
+    }
+    .callout-danger .callout-icon, .callout-danger .callout-title {
+      color: var(--callout-danger-text);
+    }
+
+    .callout-warn {
+      background: var(--callout-warn-bg);
+      border-color: var(--callout-warn-border);
+    }
+    .callout-warn .callout-icon, .callout-warn .callout-title {
+      color: var(--callout-warn-text);
+    }
+
+    .callout-info {
+      background: var(--callout-info-bg);
+      border-color: var(--callout-info-border);
+    }
+    .callout-info .callout-icon, .callout-info .callout-title {
+      color: var(--callout-info-text);
+    }
+
+    /* ==========================================================================
+       6. INTERACTIVE WINDOWS CMD TERMINAL SIMULATOR
+       ========================================================================== */
+    .terminal-card {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #070707;
+      box-shadow: var(--shadow-md);
+      margin-top: 1rem;
+    }
+
+    .terminal-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      background: #121212;
+      border-bottom: 1px solid #222222;
+    }
+
+    .terminal-window-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+
+    .window-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-green { background: #10b981; }
+
+    .terminal-title {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: #a3a3a3;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .terminal-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .term-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 36px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid #333333;
+      background: #1a1a1a;
+      color: #e5e5e5;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .term-btn:hover:not(:disabled) {
+      background: #262626;
+      border-color: #525252;
+      color: #ffffff;
+    }
+
+    .term-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .term-btn-accent {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+
+    .term-btn-accent:hover:not(:disabled) {
+      background: #10b981;
+      color: #050505;
+    }
+
+    .terminal-body {
+      padding: 1.15rem 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.81rem;
+      line-height: 1.55;
+      color: #d4d4d4;
+      min-height: 300px;
+      max-height: 410px;
+      overflow-y: auto;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .term-line-muted { color: #737373; }
+    .term-line-header { color: #f5f5f5; font-weight: 700; }
+    .term-line-warn { color: #fbbf24; }
+    .term-line-success { color: #34d399; font-weight: 600; }
+    .term-line-white { color: #e5e5e5; }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 8px;
+      height: 15px;
+      background: #10b981;
+      vertical-align: middle;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* ==========================================================================
+       7. FEATURES GRID
+       ========================================================================== */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+
+    .feature-card {
+      padding: 1.25rem;
+      border-radius: var(--radius-lg);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      transition: all var(--transition-fast);
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-tertiary);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .feature-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: var(--bg-tertiary);
+      color: var(--accent-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.85rem;
+      border: 1px solid var(--border-strong);
+    }
+
+    .feature-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .feature-desc {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* ==========================================================================
+       8. QUICK START STEPS & CODE BLOCKS
+       ========================================================================== */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      margin-top: 1.25rem;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 1rem;
+      padding: 1.15rem 1.25rem;
+      border-radius: var(--radius-lg);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .step-number {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    .step-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .step-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.3rem;
+    }
+
+    .step-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    /* Code Blocks */
+    .code-block {
+      margin-top: 0.75rem;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-code);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .code-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.55rem 0.85rem;
+      background: var(--bg-code-header);
+      border-bottom: 1px solid #222222;
+    }
+
+    .code-lang {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #a3a3a3;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .code-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .code-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 34px;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.28rem 0.65rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid #333333;
+      background: #1a1a1a;
+      color: #e5e5e5;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .code-btn:hover {
+      background: #262626;
+      color: #ffffff;
+    }
+
+    .code-btn.copied {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #10b981;
+      color: #34d399;
+    }
+
+    .code-pre {
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #e5e5e5;
+      margin: 0;
+    }
+
+    /* Batch Syntax Highlighting Tokens */
+    .tok-comment { color: #737373; font-style: italic; }
+    .tok-keyword { color: #e5e5e5; font-weight: 700; }
+    .tok-cmd { color: #34d399; }
+    .tok-string { color: #fbbf24; }
+    .tok-var { color: #a3a3a3; }
+    .tok-flag { color: #38bdf8; }
+
+    /* ==========================================================================
+       9. CLEANUP TABLE & VERIFICATION CARDS
+       ========================================================================== */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-secondary);
+      margin-top: 1.15rem;
+    }
+
+    table.docs-table {
+      width: 100%;
+      min-width: 580px;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+
+    .docs-table th {
+      padding: 0.85rem 1rem;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    .docs-table td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+
+    .docs-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .path-chip-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .copy-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      min-height: 36px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 0.3rem 0.6rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      max-width: 100%;
+    }
+
+    .copy-pill:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-surface-hover);
+    }
+
+    .verify-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .verify-card {
+      padding: 1.1rem 1.2rem;
+      border-radius: var(--radius-lg);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .verify-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    /* ==========================================================================
+       10. INTERACTIVE TROUBLESHOOTING ACCORDION
+       ========================================================================== */
+    .accordion {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .accordion-item {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-secondary);
+      overflow: hidden;
+      transition: border-color var(--transition-fast);
+    }
+
+    .accordion-item.open {
+      border-color: var(--border-strong);
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.95rem 1.2rem;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      font-weight: 650;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .accordion-trigger:hover {
+      background: var(--bg-surface-hover);
+    }
+
+    .accordion-chevron {
+      color: var(--text-muted);
+      transition: transform var(--transition-fast);
+      flex-shrink: 0;
+    }
+
+    .accordion-item.open .accordion-chevron {
+      transform: rotate(180deg);
+      color: var(--text-primary);
+    }
+
+    .accordion-panel {
+      display: none;
+      padding: 0 1.2rem 1.2rem;
+      color: var(--text-secondary);
+      font-size: 0.91rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .accordion-item.open .accordion-panel {
+      display: block;
+      padding-top: 1rem;
+    }
+
+    .accordion-panel ul {
+      margin: 0.5rem 0 0.75rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    /* ==========================================================================
+       11. RIGHT "ON THIS PAGE" MINI TOC & FOOTER
+       ========================================================================== */
+    .toc-sidebar {
+      position: sticky;
+      top: var(--nav-height);
+      height: calc(100vh - var(--nav-height));
+      padding: 2.25rem 1.25rem 2rem 0.5rem;
+      overflow-y: auto;
+    }
+
+    .toc-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+      margin-bottom: 0.75rem;
+    }
+
+    .toc-list {
+      list-style: none;
+      border-left: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .toc-link {
+      display: block;
+      padding: 0.32rem 0 0.32rem 0.9rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      border-left: 2px solid transparent;
+      margin-left: -1px;
+      transition: all var(--transition-fast);
+    }
+
+    .toc-link:hover {
+      color: var(--text-primary);
+    }
+
+    .toc-link.active {
+      color: var(--text-primary);
+      border-left-color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .docs-footer {
+      margin-top: 4rem;
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-md);
+      background: #121212;
+      color: #f5f5f5;
+      border: 1px solid #333333;
+      box-shadow: var(--shadow-md);
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all var(--transition-fast);
+      z-index: 1100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       12. RESPONSIVE BREAKPOINTS (MOBILE & TABLET)
+       ========================================================================== */
+    @media (max-width: 1180px) {
+      .layout-wrapper {
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+      }
+      .toc-sidebar {
+        display: none;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .layout-wrapper {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      /* Full-height crisp opaque drawer sitting ABOVE backdrop (1001 > 1000) and navbar (900) */
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        height: 100dvh;
+        width: min(300px, 84vw);
+        padding: 1rem 1rem 2rem;
+        background: var(--bg-drawer);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        border-right: 1px solid var(--border-strong);
+        z-index: 1001;
+        transform: translateX(-100%);
+        box-shadow: var(--shadow-md);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .drawer-header {
+        display: flex;
+      }
+
+      .nav-btn-label-hide,
+      .nav-version-pill {
+        display: none;
+      }
+
+      .main-content {
+        padding: 1.5rem 1rem 4rem;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .navbar-inner {
+        padding: 0 0.85rem;
+      }
+
+      .brand {
+        font-size: 0.92rem;
+        gap: 0.5rem;
+      }
+
+      .brand-icon {
+        width: 28px;
+        height: 28px;
+      }
+
+      .nav-btn {
+        padding: 0 0.65rem;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+      }
+
+      .btn-hero {
+        width: 100%;
+        font-size: 0.88rem;
+        padding: 0.75rem 1rem;
+      }
+
+      .step-item {
+        flex-direction: column;
+        gap: 0.65rem;
+        padding: 1rem;
+      }
+
+      .terminal-topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .terminal-controls {
+        width: 100%;
+      }
+
+      .term-btn {
+        flex: 1 1 auto;
+      }
+
+      .callout {
+        padding: 0.9rem;
+        gap: 0.65rem;
+      }
+
+      .features-grid,
+      .verify-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       TOP STICKY NAVBAR
+       ======================================================================== -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="nav-left">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <a href="#overview" class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+          </span>
+          <span>Windows Org Policy Remover</span>
+        </a>
+        <span class="nav-version-pill">v1.0.0</span>
+      </div>
+
+      <div class="nav-right">
+        <a href="https://github.com/MMSSB/windows-org-policy-remover" target="_blank" rel="noopener noreferrer" class="nav-btn" aria-label="View GitHub Repository">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+          <span class="nav-btn-label-hide">GitHub</span>
+        </a>
+
+        <a href="https://github.com/MMSSB/windows-org-policy-remover/releases/latest/download/Remove_Org_Policies.bat" class="nav-btn nav-btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Download <span class="nav-btn-label-hide">Release</span></span>
+        </a>
+
+        <button class="nav-btn theme-toggle" id="themeToggle" aria-label="Toggle color theme" title="Switch Dark / Light Theme">
+          <svg id="iconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="iconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MOBILE DRAWER BACKDROP & 3-COLUMN DOCUMENTATION GRID
+       ======================================================================== -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+  <div class="layout-wrapper">
+    <!-- LEFT SIDEBAR / MOBILE DRAWER -->
+    <aside class="sidebar" id="sidebar" aria-label="Documentation Navigation">
+      <div class="drawer-header">
+        <div class="drawer-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <span>Documentation</span>
+        </div>
+        <button class="drawer-close-btn" id="drawerCloseBtn" aria-label="Close navigation menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="search" id="sidebarFilter" placeholder="Filter sections..." aria-label="Filter documentation sections" />
+      </div>
+
+      <div class="sidebar-group" data-group>
+        <div class="sidebar-group-title">Getting Started</div>
+        <ul class="sidebar-links">
+          <li><a href="#overview" class="sidebar-link active">Overview &amp; Download</a></li>
+          <li><a href="#simulator" class="sidebar-link">Interactive CMD Preview</a></li>
+          <li><a href="#features" class="sidebar-link">Key Features</a></li>
+          <li><a href="#quickstart" class="sidebar-link">Quick Start Guide</a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-group" data-group>
+        <div class="sidebar-group-title">Reference &amp; Source</div>
+        <ul class="sidebar-links">
+          <li><a href="#source-code" class="sidebar-link">Batch Script Source</a></li>
+          <li><a href="#what-it-cleans" class="sidebar-link">What It Cleans</a></li>
+          <li><a href="#verification" class="sidebar-link">Verification Steps</a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-group" data-group>
+        <div class="sidebar-group-title">Advanced Recovery</div>
+        <ul class="sidebar-links">
+          <li><a href="#limitations" class="sidebar-link">Limitations &amp; MDM Fix</a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-no-results" id="sidebarNoResults">No matching sections found.</div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- 1. HERO / OVERVIEW -->
+      <section id="overview" class="doc-section">
+        <div class="hero-badges">
+          <span class="badge badge-emerald">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            Release v1.0.0
+          </span>
+          <span class="badge badge-neutral">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+            Windows 10 | 11
+          </span>
+          <span class="badge">Zero Dependencies (.bat)</span>
+          <span class="badge">MIT License</span>
+        </div>
+
+        <h1 class="hero-title">Windows Org Policy Remover</h1>
+        <p class="lead">
+          Scan and wipe leftover <strong>"Managed by your organization"</strong> restrictions from Windows, Microsoft Edge, and Google Chrome—restoring full personal control over your browser and system settings.
+        </p>
+
+        <div class="hero-actions">
+          <a href="https://github.com/MMSSB/windows-org-policy-remover/releases/latest/download/Remove_Org_Policies.bat" class="btn-hero btn-hero-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Download Latest Release (Remove_Org_Policies.bat)
+          </a>
+
+          <a href="https://github.com/MMSSB/windows-org-policy-remover" target="_blank" rel="noopener noreferrer" class="btn-hero btn-hero-secondary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+            </svg>
+            View on GitHub
+          </a>
+        </div>
+
+        <div class="callout callout-danger" role="alert">
+          <div class="callout-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </div>
+          <div>
+            <span class="callout-title">CAUTION — Personal Devices Only</span>
+            <div class="callout-body">
+              This utility is intended strictly for personal PCs where signing into a work or school account (Microsoft 365, Teams, Outlook) left behind unwanted browser or system limits. <strong>Do not</strong> run this on a company-owned or school-issued computer, as it may break access to internal networks, VPNs, and company resources.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. INTERACTIVE TERMINAL SIMULATOR -->
+      <section id="simulator" class="doc-section">
+        <div class="section-eyebrow">Live Interactive Demo</div>
+        <h2 class="section-title">Interactive Terminal Preview</h2>
+        <p class="body-text">
+          Preview how <code>Remove_Org_Policies.bat</code> audits your Windows Registry and Entra ID status before asking for confirmation. Click <strong>Run Scan Simulation</strong> below to test the workflow safely in your browser.
+        </p>
+
+        <div class="terminal-card">
+          <div class="terminal-topbar">
+            <div class="terminal-window-meta">
+              <div class="window-dots" aria-hidden="true">
+                <span class="window-dot dot-red"></span>
+                <span class="window-dot dot-yellow"></span>
+                <span class="window-dot dot-green"></span>
+              </div>
+              <span class="terminal-title">Administrator: Windows &amp; Browser Organization Policy Scanner</span>
+            </div>
+            <div class="terminal-controls">
+              <button class="term-btn term-btn-accent" id="btnSimScan">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                Run Scan Simulation
+              </button>
+              <button class="term-btn" id="btnSimClean" disabled>
+                Simulate Cleanup [Y]
+              </button>
+              <button class="term-btn" id="btnSimReset" title="Clear terminal">
+                Reset
+              </button>
+            </div>
+          </div>
+          <div class="terminal-body" id="terminalOutput" aria-live="polite">C:\Windows\System32&gt; <span class="term-line-muted">Click "Run Scan Simulation" above to preview Remove_Org_Policies.bat...</span> <span class="cursor-blink"></span></div>
+        </div>
+      </section>
+
+      <!-- 3. FEATURES GRID -->
+      <section id="features" class="doc-section">
+        <div class="section-eyebrow">Capabilities</div>
+        <h2 class="section-title">Key Features</h2>
+        <p class="body-text">
+          Built specifically for Windows 10 and Windows 11 users who want a transparent, auditable script rather than opaque third-party registry cleaners.
+        </p>
+
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </div>
+            <div class="feature-title">Smart Enrollment Scanner</div>
+            <div class="feature-desc">Queries <code>dsregcmd /status</code> and Windows MDM enrollment hives to surface active Entra ID (Azure AD) tenants, Domain joins, and UPNs.</div>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v4"></path>
+                <path d="m16.2 7.8 2.9-2.9"></path>
+                <path d="M18 12h4"></path>
+                <path d="m16.2 16.2 2.9 2.9"></path>
+                <path d="M12 18v4"></path>
+                <path d="m4.9 19.1 2.9-2.9"></path>
+                <path d="M2 12h4"></path>
+                <path d="m4.9 4.9 2.9 2.9"></path>
+              </svg>
+            </div>
+            <div class="feature-title">Targeted Policy Cleanup</div>
+            <div class="feature-desc">Automatically detects and removes residual policy locks across <strong>Microsoft Edge</strong>, <strong>Google Chrome</strong>, and core <strong>Windows</strong> system keys.</div>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <div class="feature-title">Interactive Safety Prompt</div>
+            <div class="feature-desc">Enforces Administrator privileges first, displays a clear audit report, and waits for your explicit <code>Y/N</code> confirmation before deleting anything.</div>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+            </div>
+            <div class="feature-title">Instant Policy Refresh</div>
+            <div class="feature-desc">Gracefully closes active browser processes (<code>msedge.exe</code>, <code>chrome.exe</code>) to unlock cache files and triggers <code>gpupdate /force</code>.</div>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 17 10 11 4 5"></polyline>
+                <line x1="12" y1="19" x2="20" y2="19"></line>
+              </svg>
+            </div>
+            <div class="feature-title">Zero Dependencies</div>
+            <div class="feature-desc">100% pure native Windows Batch script (<code>.bat</code>). No Python runtimes, PowerShell modules, or third-party installers required.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. QUICK START GUIDE -->
+      <section id="quickstart" class="doc-section">
+        <div class="section-eyebrow">Usage</div>
+        <h2 class="section-title">Quick Start Guide</h2>
+        <p class="body-text">
+          Follow these four steps to scan and clear leftover organization restrictions from your personal PC.
+        </p>
+
+        <div class="steps-list">
+          <div class="step-item">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <div class="step-title">Download the Script</div>
+              <div class="step-desc">
+                Grab <a href="https://github.com/MMSSB/windows-org-policy-remover/releases/latest/download/Remove_Org_Policies.bat"><code>Remove_Org_Policies.bat</code></a> directly from the <a href="https://github.com/MMSSB/windows-org-policy-remover/releases/latest" target="_blank" rel="noopener noreferrer">Releases</a> page, or clone the repository:
+              </div>
+              <div class="code-block">
+                <div class="code-header">
+                  <span class="code-lang">bash / cmd</span>
+                  <button class="code-btn" data-copy="git clone https://github.com/MMSSB/windows-org-policy-remover.git">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre class="code-pre">git clone https://github.com/MMSSB/windows-org-policy-remover.git</pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <div class="step-title">Run as Administrator</div>
+              <div class="step-desc">
+                Right-click <code>Remove_Org_Policies.bat</code> in File Explorer and select <strong>Run as administrator</strong>. Approve the Windows User Account Control (UAC) prompt when asked.
+              </div>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <div class="step-title">Review &amp; Confirm</div>
+              <div class="step-desc">
+                Inspect <strong>Step 1</strong> (Connected Organizations) and <strong>Step 2</strong> (Detected Policies) in the terminal window. Type <code>Y</code> and press <strong>Enter</strong> to purge the detected restrictions.
+              </div>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-number">4</div>
+            <div class="step-content">
+              <div class="step-title">Reboot Your PC</div>
+              <div class="step-desc">
+                Restart your computer so Windows clears all cached system policies and restores full user control across Settings, Edge, and Chrome.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. FULL BATCH SCRIPT SOURCE VIEWER -->
+      <section id="source-code" class="doc-section">
+        <div class="section-eyebrow">Transparency &amp; Audit</div>
+        <h2 class="section-title">Full Batch Script Source</h2>
+        <p class="body-text">
+          Inspect the complete, unminified source code of <code>Remove_Org_Policies.bat</code> below. You can copy it directly or generate the <code>.bat</code> file right from your browser.
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2">
+                <polyline points="4 17 10 11 4 5"></polyline>
+                <line x1="12" y1="19" x2="20" y2="19"></line>
+              </svg>
+              Remove_Org_Policies.bat
+            </span>
+            <div class="code-actions">
+              <button class="code-btn" id="copyScriptBtn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>Copy Script</span>
+              </button>
+              <button class="code-btn" id="downloadBlobBtn" style="border-color: rgba(16, 185, 129, 0.45); color: #34d399;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Download .bat</span>
+              </button>
+            </div>
+          </div>
+          <pre class="code-pre" id="batSourceViewer"></pre>
+        </div>
+      </section>
+
+      <!-- 6. WHAT IT CLEANS -->
+      <section id="what-it-cleans" class="doc-section">
+        <div class="section-eyebrow">Registry &amp; Cache Targets</div>
+        <h2 class="section-title">What It Cleans</h2>
+        <p class="body-text">
+          Below is the exact breakdown of registry hives and system commands executed when you confirm cleanup. Click any path pill to copy it to your clipboard.
+        </p>
+
+        <div class="table-wrapper">
+          <table class="docs-table">
+            <thead>
+              <tr>
+                <th>Target</th>
+                <th>Registry Hive / Action</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Microsoft Edge</strong></td>
+                <td>
+                  <div class="path-chip-group">
+                    <button class="copy-pill" data-copy="HKLM\SOFTWARE\Policies\Microsoft\Edge" title="Click to copy path">
+                      <span>HKLM\...\Policies\Microsoft\Edge</span>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
+                    <button class="copy-pill" data-copy="HKCU\SOFTWARE\Policies\Microsoft\Edge" title="Click to copy path">
+                      <span>HKCU\...\Policies\Microsoft\Edge</span>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
+                  </div>
+                </td>
+                <td>Removes <em>"Managed by your organization"</em> and unlocks restricted browser features, extensions, and sync settings.</td>
+              </tr>
+              <tr>
+                <td><strong>Google Chrome</strong></td>
+                <td>
+                  <div class="path-chip-group">
+                    <button class="copy-pill" data-copy="HKLM\SOFTWARE\Policies\Google\Chrome" title="Click to copy path">
+                      <span>HKLM\...\Policies\Google\Chrome</span>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
+                    <button class="copy-pill" data-copy="HKCU\SOFTWARE\Policies\Google\Chrome" title="Click to copy path">
+                      <span>HKCU\...\Policies\Google\Chrome</span>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
+                  </div>
+                </td>
+                <td>Clears enterprise extension locks, forced homepages, and Chromium browser policy overrides.</td>
+              </tr>
+              <tr>
+                <td><strong>Windows System</strong></td>
+                <td>
+                  <div class="path-chip-group">
+                    <button class="copy-pill" data-copy="HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection" title="Copy DataCollection path">
+                      <span>Windows\DataCollection &amp; WindowsUpdate</span>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
+                    <button class="copy-pill" data-copy="HKLM\SOFTWARE\Policies\Microsoft\Windows\Personalization" title="Copy Personalization path">
+                      <span>Windows\Personalization &amp; PushNotifications</span>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
+                  </div>
+                </td>
+                <td>Restores user control over telemetry settings, Windows Update, lock screen customization, and notifications.</td>
+              </tr>
+              <tr>
+                <td><strong>Policy Cache</strong></td>
+                <td>
+                  <button class="copy-pill" data-copy="gpupdate /force" title="Click to copy command">
+                    <span>gpupdate /force</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  </button>
+                </td>
+                <td>Forces Windows to immediately refresh and drop stale Group Policy objects.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. VERIFICATION -->
+      <section id="verification" class="doc-section">
+        <div class="section-eyebrow">Post-Cleanup Check</div>
+        <h2 class="section-title">Verification Steps</h2>
+        <p class="body-text">
+          After restarting your computer, copy and paste these internal policy URLs into your browser's address bar. Both pages should now display <strong>No policies set</strong>.
+        </p>
+
+        <div class="verify-grid">
+          <div class="verify-card">
+            <div class="verify-header">
+              <span>Microsoft Edge Policy Page</span>
+              <span class="badge badge-emerald">Expected: Empty</span>
+            </div>
+            <button class="copy-pill" data-copy="edge://policy">
+              <span>edge://policy</span>
+              <span>Copy URL</span>
+            </button>
+          </div>
+
+          <div class="verify-card">
+            <div class="verify-header">
+              <span>Google Chrome Policy Page</span>
+              <span class="badge badge-emerald">Expected: Empty</span>
+            </div>
+            <button class="copy-pill" data-copy="chrome://policy">
+              <span>chrome://policy</span>
+              <span>Copy URL</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. IMPORTANT LIMITATIONS & STUBBORN MDM TROUBLESHOOTING -->
+      <section id="limitations" class="doc-section">
+        <div class="section-eyebrow">Troubleshooting &amp; Edge Cases</div>
+        <h2 class="section-title">Important Limitations &amp; Stubborn MDM Fix</h2>
+
+        <div class="callout callout-info">
+          <div class="callout-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </div>
+          <div>
+            <span class="callout-title">Active Work / School Account Links</span>
+            <div class="callout-body">
+              Windows protects active Work/School account connections at the OS level so scripts cannot silently disconnect them. If <strong>Step 1</strong> of the scan displays a <code>TenantName</code> or <code>UPN</code>, disconnect it manually so Windows doesn't re-download the policies on reboot:
+              <ol>
+                <li>Open <strong>Settings</strong> (<code>Win + I</code>) &rarr; <strong>Accounts</strong> &rarr; <strong>Access work or school</strong></li>
+                <li>Select the organization account and click <strong>Disconnect</strong></li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="subsection-title">If <code>Disconnect</code> Is Missing or Fails</h3>
+        <p class="body-text">
+          Before running manual MDM cleanup steps, ensure you have a <strong>local administrator account</strong> on the PC. Expand each step below to force-remove a stubborn enrollment:
+        </p>
+
+        <div class="accordion" id="mdmAccordion">
+          <div class="accordion-item open">
+            <button class="accordion-trigger" aria-expanded="true">
+              <span>1. Force Unjoin Entra ID (Azure AD) via Command Line</span>
+              <svg class="accordion-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="accordion-panel">
+              <p>Open <strong>Command Prompt as Administrator</strong> and run <code>dsregcmd /status</code>. If <code>AzureAdJoined : YES</code>, force the device to leave the tenant:</p>
+              <div class="code-block">
+                <div class="code-header">
+                  <span class="code-lang">cmd (admin)</span>
+                  <button class="code-btn" data-copy="dsregcmd /leave"><span>Copy</span></button>
+                </div>
+                <pre class="code-pre">dsregcmd /leave</pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-trigger" aria-expanded="false">
+              <span>2. Delete Hidden MDM Sync Scheduled Tasks (taskschd.msc)</span>
+              <svg class="accordion-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="accordion-panel">
+              <p>Windows uses background scheduled tasks to re-apply organization policies every few hours:</p>
+              <ul>
+                <li>Press <code>Win + R</code>, type <code>taskschd.msc</code>, and press <strong>Enter</strong>.</li>
+                <li>Navigate to <strong>Task Scheduler Library &rarr; Microsoft &rarr; Windows &rarr; EnterpriseMgmt</strong>.</li>
+                <li>Open the organization's <code>{GUID}</code> folder and delete every scheduled task inside it.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-trigger" aria-expanded="false">
+              <span>3. Purge Residual MDM Registry GUIDs (regedit)</span>
+              <svg class="accordion-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="accordion-panel">
+              <p>Open <code>regedit</code> and back up your registry first (<strong>File &rarr; Export</strong>). Then delete the organization's <code>{GUID}</code> subkeys inside:</p>
+              <ul>
+                <li><code>HKLM\SOFTWARE\Microsoft\Enrollments</code> <em>(Do not delete Context or ValidNodePaths)</em></li>
+                <li><code>HKLM\SOFTWARE\Microsoft\Enrollments\Status</code></li>
+                <li><code>HKLM\SOFTWARE\Microsoft\PolicyManager\Providers</code></li>
+                <li><code>HKLM\SOFTWARE\Microsoft\Provisioning\OMADM\Accounts</code></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-trigger" aria-expanded="false">
+              <span>4. Clear PolicyManager Device Cache &amp; Reboot</span>
+              <svg class="accordion-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="accordion-panel">
+              <p>Run the following commands in an elevated Command Prompt, then restart your PC:</p>
+              <div class="code-block">
+                <div class="code-header">
+                  <span class="code-lang">cmd (admin)</span>
+                  <button class="code-btn" data-copy='reg delete "HKLM\SOFTWARE\Microsoft\PolicyManager\current\device" /f &amp;&amp; gpupdate /force'><span>Copy</span></button>
+                </div>
+                <pre class="code-pre">reg delete "HKLM\SOFTWARE\Microsoft\PolicyManager\current\device" /f
+gpupdate /force</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-warn" style="margin-top: 1.5rem;">
+          <div class="callout-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <div>
+            <span class="callout-title">Windows Autopilot Hardware ID Lock</span>
+            <div class="callout-body">
+              If your motherboard's hardware ID is registered in a company's <strong>Windows Autopilot</strong> database, local registry edits cannot unenroll the device upon reconnecting to the internet during setup. Only the organization's IT administrator can release the serial number from Microsoft Intune.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. FOOTER -->
+      <footer class="docs-footer">
+        <div>
+          Distributed under the <strong>MIT License</strong>. Built for personal Windows recovery.
+        </div>
+        <div>
+          <a href="https://github.com/MMSSB/windows-org-policy-remover" target="_blank" rel="noopener noreferrer">MMSSB/windows-org-policy-remover</a>
+        </div>
+      </footer>
+    </main>
+
+    <!-- RIGHT MINI TABLE OF CONTENTS -->
+    <aside class="toc-sidebar" aria-label="On This Page">
+      <div class="toc-title">On This Page</div>
+      <ul class="toc-list" id="tocList">
+        <li><a href="#overview" class="toc-link active">Overview &amp; Download</a></li>
+        <li><a href="#simulator" class="toc-link">Interactive Preview</a></li>
+        <li><a href="#features" class="toc-link">Key Features</a></li>
+        <li><a href="#quickstart" class="toc-link">Quick Start Guide</a></li>
+        <li><a href="#source-code" class="toc-link">Full Script Source</a></li>
+        <li><a href="#what-it-cleans" class="toc-link">What It Cleans</a></li>
+        <li><a href="#verification" class="toc-link">Verification Steps</a></li>
+        <li><a href="#limitations" class="toc-link">Limitations &amp; MDM Fix</a></li>
+      </ul>
+    </aside>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="toastMessage">Copied to clipboard!</span>
+  </div>
+
+  <!-- ========================================================================
+       VANILLA JAVASCRIPT LOGIC
+       ======================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. FULL BATCH SCRIPT SOURCE DATA
+         ---------------------------------------------------------------------- */
+      const BAT_SCRIPT_RAW = [
+        "@echo off",
+        "title Windows & Browser Organization Policy Scanner & Remover",
+        "color 0B",
+        "",
+        ":: Check for Administrator privileges",
+        "net session >nul 2>&1",
+        "if %errorlevel% neq 0 (",
+        '    echo [!] ERROR: Please right-click this file and select "Run as administrator".',
+        "    pause",
+        "    exit /b",
+        ")",
+        "",
+        "cls",
+        "echo ============================================================================",
+        "echo   1. SCANNING FOR CONNECTED ORGANIZATIONS ^& ENROLLMENTS",
+        "echo ============================================================================",
+        "echo.",
+        "echo [Checking Windows Entra ID / Domain Join Status...]",
+        'dsregcmd /status | findstr /I "AzureAdJoined DomainJoined EnterpriseJoined TenantName"',
+        "echo.",
+        "echo [Checking MDM / Work or School Enrollment Keys...]",
+        'reg query "HKLM\\SOFTWARE\\Microsoft\\Enrollments" /s /f "UPN" 2>nul | findstr /I "UPN"',
+        "echo.",
+        "echo ============================================================================",
+        "echo   2. SCANNING FOR LEFTOVER ORGANIZATION POLICIES (EDGE / CHROME / WINDOWS)",
+        "echo ============================================================================",
+        "echo.",
+        'set "FOUND=0"',
+        "",
+        "for %%K in (",
+        '    "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge"',
+        '    "HKCU\\SOFTWARE\\Policies\\Microsoft\\Edge"',
+        '    "HKLM\\SOFTWARE\\Policies\\Google\\Chrome"',
+        '    "HKCU\\SOFTWARE\\Policies\\Google\\Chrome"',
+        '    "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System"',
+        '    "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection"',
+        '    "HKLM\\SOFTWARE\\Microsoft\\PolicyManager\\current\\device"',
+        ") do (",
+        "    reg query %%K >nul 2>&1",
+        "    if not errorlevel 1 (",
+        "        echo [FOUND POLICY] %%~K",
+        '        set "FOUND=1"',
+        "    )",
+        ")",
+        "",
+        'if "%FOUND%"=="0" (',
+        "    echo No leftover registry policy folders were found.",
+        ")",
+        "",
+        "echo.",
+        "echo ============================================================================",
+        "echo   3. REMOVE POLICY RESTRICTIONS",
+        "echo ============================================================================",
+        "echo.",
+        'set /p "CHOICE=Do you want to delete all browser & Windows policy restrictions now? (Y/N): "',
+        'if /I not "%CHOICE%"=="Y" (',
+        "    echo.",
+        "    echo Operation cancelled. No changes were made.",
+        "    pause",
+        "    exit /b",
+        ")",
+        "",
+        "echo.",
+        "echo [*] Closing Microsoft Edge and Google Chrome...",
+        "taskkill /F /IM msedge.exe >nul 2>&1",
+        "taskkill /F /IM chrome.exe >nul 2>&1",
+        "",
+        "echo [*] Deleting Edge and Chrome organization policies...",
+        'reg delete "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge" /f >nul 2>&1',
+        'reg delete "HKCU\\SOFTWARE\\Policies\\Microsoft\\Edge" /f >nul 2>&1',
+        'reg delete "HKLM\\SOFTWARE\\Policies\\Google\\Chrome" /f >nul 2>&1',
+        'reg delete "HKCU\\SOFTWARE\\Policies\\Google\\Chrome" /f >nul 2>&1',
+        "",
+        "echo [*] Deleting common Windows organization policy locks...",
+        'reg delete "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection" /f >nul 2>&1',
+        'reg delete "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate" /f >nul 2>&1',
+        'reg delete "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization" /f >nul 2>&1',
+        'reg delete "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\CurrentVersion\\PushNotifications" /f >nul 2>&1',
+        "",
+        "echo [*] Refreshing Windows Group Policy...",
+        "gpupdate /force",
+        "",
+        "echo.",
+        "echo ============================================================================",
+        "echo   DONE!",
+        "echo ============================================================================",
+        'echo 1. If Step 1 above still listed a "TenantName" or "UPN", you MUST also go to:',
+        "echo    Settings ^> Accounts ^> Access work or school ^> Select account ^> Disconnect",
+        "echo 2. Restart your PC for all Windows limits to fully clear.",
+        "echo.",
+        "pause"
+      ].join("\n");
+
+      /* ----------------------------------------------------------------------
+         2. SYNTAX HIGHLIGHTER FOR BATCH SOURCE VIEWER
+         ---------------------------------------------------------------------- */
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function highlightBatchLine(rawLine) {
+        const escaped = escapeHtml(rawLine);
+        const trimmed = rawLine.trim();
+
+        if (trimmed.startsWith("::") || /^REM\b/i.test(trimmed)) {
+          return '<span class="tok-comment">' + escaped + "</span>";
+        }
+
+        return escaped
+          .replace(/(&quot;.*?&quot;|".*?")/g, '<span class="tok-string">$1</span>')
+          .replace(/(%[A-Za-z0-9_~]+%|%%[A-Za-z0-9_~]+)/g, '<span class="tok-var">$1</span>')
+          .replace(/^(\s*)(@echo|echo|title|color|if|not|for|in|do|set|pause|exit)\b/i, '$1<span class="tok-keyword">$2</span>')
+          .replace(/\b(net|dsregcmd|reg|taskkill|gpupdate|findstr)\b/gi, '<span class="tok-cmd">$1</span>')
+          .replace(/(\s\/[A-Za-z0-9?]+)/g, '<span class="tok-flag">$1</span>');
+      }
+
+      const batSourceViewer = document.getElementById("batSourceViewer");
+      if (batSourceViewer) {
+        batSourceViewer.innerHTML = BAT_SCRIPT_RAW
+          .split("\n")
+          .map(highlightBatchLine)
+          .join("\n");
+      }
+
+      /* ----------------------------------------------------------------------
+         3. CLIPBOARD & DIRECT .BAT BLOB DOWNLOAD
+         ---------------------------------------------------------------------- */
+      const toastEl = document.getElementById("toast");
+      const toastMsgEl = document.getElementById("toastMessage");
+      let toastTimer = null;
+
+      function showToast(message) {
+        if (!toastEl || !toastMsgEl) return;
+        toastMsgEl.textContent = message;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2400);
+      }
+
+      function copyToClipboard(text, buttonEl) {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.left = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.select();
+
+        let success = false;
+        try {
+          success = document.execCommand("copy");
+        } catch (err) {
+          success = false;
+        }
+        document.body.removeChild(textarea);
+
+        if (success) {
+          showToast("Copied to clipboard!");
+          if (buttonEl) {
+            const label = buttonEl.querySelector("span");
+            const originalText = label ? label.textContent : null;
+            buttonEl.classList.add("copied");
+            if (label) label.textContent = "Copied!";
+            setTimeout(() => {
+              buttonEl.classList.remove("copied");
+              if (label && originalText) label.textContent = originalText;
+            }, 1800);
+          }
+        } else {
+          showToast("Unable to copy automatically.");
+        }
+      }
+
+      document.querySelectorAll("[data-copy]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const text = btn.getAttribute("data-copy");
+          if (text) copyToClipboard(text, btn);
+        });
+      });
+
+      const copyScriptBtn = document.getElementById("copyScriptBtn");
+      if (copyScriptBtn) {
+        copyScriptBtn.addEventListener("click", () => {
+          copyToClipboard(BAT_SCRIPT_RAW, copyScriptBtn);
+        });
+      }
+
+      const downloadBlobBtn = document.getElementById("downloadBlobBtn");
+      if (downloadBlobBtn) {
+        downloadBlobBtn.addEventListener("click", () => {
+          const crlfContent = BAT_SCRIPT_RAW.replace(/\n/g, "\r\n");
+          const blob = new Blob([crlfContent], { type: "application/octet-stream" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "Remove_Org_Policies.bat";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast("Generated Remove_Org_Policies.bat!");
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         4. INTERACTIVE WINDOWS CMD TERMINAL SIMULATOR
+         ---------------------------------------------------------------------- */
+      const terminalOutput = document.getElementById("terminalOutput");
+      const btnSimScan = document.getElementById("btnSimScan");
+      const btnSimClean = document.getElementById("btnSimClean");
+      const btnSimReset = document.getElementById("btnSimReset");
+      let simRunning = false;
+
+      const SCAN_FRAMES = [
+        { cls: "term-line-header", text: "============================================================================" },
+        { cls: "term-line-header", text: "  1. SCANNING FOR CONNECTED ORGANIZATIONS & ENROLLMENTS" },
+        { cls: "term-line-header", text: "============================================================================" },
+        { cls: "term-line-muted", text: "[Checking Windows Entra ID / Domain Join Status...]" },
+        { cls: "term-line-white", text: "AzureAdJoined : NO" },
+        { cls: "term-line-white", text: "DomainJoined  : NO" },
+        { cls: "term-line-warn", text: "TenantName    : Contoso Corp (Residual Token)" },
+        { cls: "term-line-muted", text: "\n[Checking MDM / Work or School Enrollment Keys...]" },
+        { cls: "term-line-warn", text: "    UPN    REG_SZ    user@contoso.onmicrosoft.com" },
+        { cls: "term-line-header", text: "\n============================================================================" },
+        { cls: "term-line-header", text: "  2. SCANNING FOR LEFTOVER ORGANIZATION POLICIES (EDGE / CHROME / WINDOWS)" },
+        { cls: "term-line-header", text: "============================================================================" },
+        { cls: "term-line-warn", text: "[FOUND POLICY] HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge" },
+        { cls: "term-line-warn", text: "[FOUND POLICY] HKCU\\SOFTWARE\\Policies\\Microsoft\\Edge" },
+        { cls: "term-line-warn", text: "[FOUND POLICY] HKLM\\SOFTWARE\\Policies\\Google\\Chrome" },
+        { cls: "term-line-warn", text: "[FOUND POLICY] HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection" },
+        { cls: "term-line-header", text: "\n============================================================================" },
+        { cls: "term-line-header", text: "  3. REMOVE POLICY RESTRICTIONS" },
+        { cls: "term-line-header", text: "============================================================================" },
+        { cls: "term-line-white", text: 'Do you want to delete all browser & Windows policy restrictions now? (Y/N): ' }
+      ];
+
+      const CLEAN_FRAMES = [
+        { cls: "term-line-success", text: "Y\n" },
+        { cls: "term-line-muted", text: "[*] Closing Microsoft Edge and Google Chrome..." },
+        { cls: "term-line-white", text: "SUCCESS: The process \"msedge.exe\" with PID 11480 has been terminated." },
+        { cls: "term-line-muted", text: "[*] Deleting Edge and Chrome organization policies..." },
+        { cls: "term-line-success", text: "    Deleted HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge" },
+        { cls: "term-line-success", text: "    Deleted HKCU\\SOFTWARE\\Policies\\Microsoft\\Edge" },
+        { cls: "term-line-success", text: "    Deleted HKLM\\SOFTWARE\\Policies\\Google\\Chrome" },
+        { cls: "term-line-muted", text: "[*] Deleting common Windows organization policy locks..." },
+        { cls: "term-line-success", text: "    Deleted Windows DataCollection, WindowsUpdate & Personalization locks" },
+        { cls: "term-line-muted", text: "[*] Refreshing Windows Group Policy..." },
+        { cls: "term-line-white", text: "Updating policy...\nComputer Policy update has completed successfully.\nUser Policy update has completed successfully." },
+        { cls: "term-line-header", text: "\n============================================================================" },
+        { cls: "term-line-success", text: "  DONE! All leftover browser & Windows policy restrictions cleared." },
+        { cls: "term-line-header", text: "============================================================================" },
+        { cls: "term-line-warn", text: "Note: Disconnect user@contoso.onmicrosoft.com in Settings > Access work or school, then reboot." }
+      ];
+
+      function appendTerminalLine(cls, text, inline) {
+        const span = document.createElement("span");
+        span.className = cls;
+        span.textContent = inline ? text : text + "\n";
+        terminalOutput.appendChild(span);
+        terminalOutput.scrollTop = terminalOutput.scrollHeight;
+      }
+
+      function playFrames(frames, onComplete) {
+        simRunning = true;
+        btnSimScan.disabled = true;
+        btnSimClean.disabled = true;
+
+        let idx = 0;
+        function step() {
+          if (idx >= frames.length) {
+            simRunning = false;
+            if (onComplete) onComplete();
+            return;
+          }
+          const frame = frames[idx];
+          const isPrompt = idx === frames.length - 1 && frame.text.endsWith(": ");
+          appendTerminalLine(frame.cls, frame.text, isPrompt);
+          idx++;
+          setTimeout(step, 85);
+        }
+        step();
+      }
+
+      if (btnSimScan && btnSimClean && btnSimReset && terminalOutput) {
+        btnSimScan.addEventListener("click", () => {
+          if (simRunning) return;
+          terminalOutput.innerHTML = "";
+          playFrames(SCAN_FRAMES, () => {
+            const cursor = document.createElement("span");
+            cursor.className = "cursor-blink";
+            cursor.id = "simPromptCursor";
+            terminalOutput.appendChild(cursor);
+            btnSimClean.disabled = false;
+          });
+        });
+
+        btnSimClean.addEventListener("click", () => {
+          if (simRunning) return;
+          const cursor = document.getElementById("simPromptCursor");
+          if (cursor) cursor.remove();
+          playFrames(CLEAN_FRAMES, () => {
+            btnSimScan.disabled = false;
+            btnSimClean.disabled = true;
+          });
+        });
+
+        btnSimReset.addEventListener("click", () => {
+          if (simRunning) return;
+          terminalOutput.innerHTML =
+            'C:\\Windows\\System32&gt; <span class="term-line-muted">Click "Run Scan Simulation" above to preview Remove_Org_Policies.bat...</span> <span class="cursor-blink"></span>';
+          btnSimScan.disabled = false;
+          btnSimClean.disabled = true;
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         5. THEME SWITCHER (DARK / LIGHT)
+         ---------------------------------------------------------------------- */
+      const themeToggle = document.getElementById("themeToggle");
+      const iconSun = document.getElementById("iconSun");
+      const iconMoon = document.getElementById("iconMoon");
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        try {
+          localStorage.setItem("docs-theme", theme);
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+        if (iconSun && iconMoon) {
+          iconSun.style.display = theme === "dark" ? "block" : "none";
+          iconMoon.style.display = theme === "light" ? "block" : "none";
+        }
+      }
+
+      let savedTheme = "dark";
+      try {
+        savedTheme = localStorage.getItem("docs-theme") || "dark";
+      } catch (e) {
+        savedTheme = "dark";
+      }
+      applyTheme(savedTheme);
+
+      if (themeToggle) {
+        themeToggle.addEventListener("click", () => {
+          const current = document.documentElement.getAttribute("data-theme");
+          applyTheme(current === "dark" ? "light" : "dark");
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         6. MOBILE SIDEBAR DRAWER & LIVE FILTER
+         ---------------------------------------------------------------------- */
+      const sidebar = document.getElementById("sidebar");
+      const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const drawerCloseBtn = document.getElementById("drawerCloseBtn");
+      const sidebarFilter = document.getElementById("sidebarFilter");
+      const sidebarNoResults = document.getElementById("sidebarNoResults");
+      const layoutWrapper = document.querySelector(".layout-wrapper");
+
+      // Hoist mobile drawer out of .layout-wrapper stacking context on mobile so it always sits sharply above the backdrop
+      function syncSidebarMount() {
+        if (!sidebar || !layoutWrapper) return;
+        if (window.innerWidth <= 860) {
+          if (sidebar.parentElement !== document.body) {
+            document.body.appendChild(sidebar);
+          }
+        } else {
+          if (sidebar.parentElement !== layoutWrapper) {
+            layoutWrapper.insertBefore(sidebar, layoutWrapper.firstChild);
+          }
+        }
+      }
+
+      syncSidebarMount();
+
+      function setDrawerOpen(open) {
+        syncSidebarMount();
+        sidebar.classList.toggle("open", open);
+        sidebarBackdrop.classList.toggle("open", open);
+        document.body.classList.toggle("drawer-open", open);
+        mobileMenuBtn.setAttribute("aria-expanded", String(open));
+      }
+
+      mobileMenuBtn.addEventListener("click", () => {
+        setDrawerOpen(!sidebar.classList.contains("open"));
+      });
+
+      if (drawerCloseBtn) {
+        drawerCloseBtn.addEventListener("click", () => setDrawerOpen(false));
+      }
+
+      sidebarBackdrop.addEventListener("click", () => setDrawerOpen(false));
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && sidebar.classList.contains("open")) {
+          setDrawerOpen(false);
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        syncSidebarMount();
+        if (window.innerWidth > 860 && sidebar.classList.contains("open")) {
+          setDrawerOpen(false);
+        }
+      });
+
+      sidebar.querySelectorAll(".sidebar-link").forEach((link) => {
+        link.addEventListener("click", () => {
+          if (window.innerWidth <= 860) setDrawerOpen(false);
+        });
+      });
+
+      if (sidebarFilter) {
+        sidebarFilter.addEventListener("input", (e) => {
+          const query = e.target.value.trim().toLowerCase();
+          let visibleCount = 0;
+
+          sidebar.querySelectorAll("[data-group]").forEach((group) => {
+            let groupHasMatch = false;
+            group.querySelectorAll("li").forEach((li) => {
+              const match = li.textContent.toLowerCase().includes(query);
+              li.style.display = match ? "" : "none";
+              if (match) {
+                groupHasMatch = true;
+                visibleCount++;
+              }
+            });
+            group.style.display = groupHasMatch ? "" : "none";
+          });
+
+          if (sidebarNoResults) {
+            sidebarNoResults.style.display = visibleCount === 0 ? "block" : "none";
+          }
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         7. INTERACTIVE TROUBLESHOOTING ACCORDION
+         ---------------------------------------------------------------------- */
+      document.querySelectorAll(".accordion-trigger").forEach((trigger) => {
+        trigger.addEventListener("click", () => {
+          const item = trigger.closest(".accordion-item");
+          const isOpen = item.classList.contains("open");
+          item.classList.toggle("open", !isOpen);
+          trigger.setAttribute("aria-expanded", String(!isOpen));
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         8. SCROLL-SPY FOR LEFT SIDEBAR & RIGHT MINI TOC
+         ---------------------------------------------------------------------- */
+      const sections = Array.from(document.querySelectorAll(".doc-section[id]"));
+      const allNavLinks = Array.from(document.querySelectorAll(".sidebar-link, .toc-link"));
+
+      function updateActiveLinks() {
+        const scrollPosition = window.scrollY + 130;
+        let currentId = sections[0] ? sections[0].id : "";
+
+        for (const section of sections) {
+          if (section.offsetTop <= scrollPosition) {
+            currentId = section.id;
+          }
+        }
+
+        allNavLinks.forEach((link) => {
+          const href = link.getAttribute("href");
+          link.classList.toggle("active", href === "#" + currentId);
+        });
+      }
+
+      window.addEventListener("scroll", updateActiveLinks, { passive: true });
+      updateActiveLinks();
+    })();
+  </script>
+</body>
+</html>
