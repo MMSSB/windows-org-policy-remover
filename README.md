@@ -1,14 +1,23 @@
 <div align="center">
 
-# 🛡️ Windows Org Policy Remover
+  <img src="images/logo.png" alt="Project Logo" width="200">
+  <h1>🛡️ Windows Org Policy Remover</h1>
 
 **Scan and wipe leftover *"Managed by your organization"* restrictions from Windows, Microsoft Edge, and Google Chrome.**
 
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/yourusername/windows-org-policy-remover)
-[![Language](https://img.shields.io/badge/Script-Batch%20(.bat)-4EAA25?style=for-the-badge&logo=windows-terminal&logoColor=white)](https://github.com/yourusername/windows-org-policy-remover)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MMSSB/windows-org-policy-remover)
+[![Language](https://img.shields.io/badge/Script-Batch%20(.bat)-4EAA25?style=for-the-badge&logo=windows-terminal&logoColor=white)](https://github.com/MMSSB/windows-org-policy-remover)
+[![Docs](https://img.shields.io/badge/Docs-Live%20Website-10B981?style=for-the-badge&logo=readthedocs&logoColor=white)](https://mmssb.github.io/windows-org-policy-remover/)
+[![Release](https://img.shields.io/github/v/release/MMSSB/windows-org-policy-remover?style=for-the-badge&color=blueviolet)](https://github.com/MMSSB/windows-org-policy-remover/releases/latest)
 [![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-[Features](#-features) • [Quick Start](#-quick-start) • [What It Cleans](#-what-it-cleans) • [Verification](#-verification) • [Limitations](#-important-limitations)
+<br />
+
+[![🌐 Open Documentation Site](https://img.shields.io/badge/🌐_Open_Documentation_Site-10B981?style=for-the-badge)](https://mmssb.github.io/windows-org-policy-remover/) &nbsp; [![⬇️ Download Latest Release](https://img.shields.io/badge/⬇️_Download_Remove__Org__Policies.bat-2563EB?style=for-the-badge)](https://github.com/MMSSB/windows-org-policy-remover/releases/latest/download/Remove_Org_Policies.bat)
+
+<br />
+
+[Live Docs](https://mmssb.github.io/windows-org-policy-remover/) • [Features](#-features) • [Quick Start](#-quick-start) • [What It Cleans](#-what-it-cleans) • [Verification](#-verification) • [Limitations](#-important-limitations)
 
 </div>
 
@@ -32,7 +41,7 @@
 ## 🚀 Quick Start
 
 1. **Download the Script**
-   Grab `Remove_Org_Policies.bat` from the [Releases](../../releases) page or clone the repository:
+   Grab `Remove_Org_Policies.bat` directly from the [Releases](https://github.com/MMSSB/windows-org-policy-remover/releases/latest) page or clone the repository:
    ```bash
    git clone https://github.com/MMSSB/windows-org-policy-remover.git
    ```
