@@ -34,7 +34,7 @@
 1. **Download the Script**
    Grab `Remove_Org_Policies.bat` from the [Releases](../../releases) page or clone the repository:
    ```bash
-   git clone https://github.com/yourusername/windows-org-policy-remover.git
+   git clone https://github.com/MMSSB/windows-org-policy-remover.git
    ```
 
 2. **Run as Administrator**
