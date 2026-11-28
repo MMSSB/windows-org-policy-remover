@@ -120,7 +120,7 @@
 
     html, body {
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     html {
@@ -333,6 +333,36 @@
       color: #ffffff;
     }
 
+    /* GitHub Star Button & Live Count Pill */
+    .star-btn {
+      gap: 0.45rem;
+    }
+
+    .star-icon {
+      color: #fbbf24;
+      flex-shrink: 0;
+      transition: transform var(--transition-fast);
+    }
+
+    .star-btn:hover .star-icon {
+      transform: scale(1.15) rotate(-8deg);
+    }
+
+    .star-count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.1rem 0.48rem;
+      border-radius: var(--radius-full);
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
     .theme-toggle {
       width: 40px;
       padding: 0;
@@ -349,13 +379,20 @@
       padding-top: var(--nav-height);
       display: grid;
       grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--toc-width);
+      align-items: start;
       gap: 1.5rem;
+    }
+
+    .main-content {
+      min-width: 0;
+      padding: 2.25rem 1.5rem 5rem;
     }
 
     /* Left Sidebar (Desktop Sticky / Mobile Crisp Opaque Drawer) */
     .sidebar {
       position: sticky;
       top: var(--nav-height);
+      align-self: start;
       height: calc(100vh - var(--nav-height));
       overflow-y: auto;
       padding: 1.5rem 1rem 2rem 1.25rem;
@@ -503,17 +540,6 @@
 
     .sidebar-backdrop.open {
       display: block;
-    }
-    /* Left Sidebar (Desktop Sticky / Mobile Crisp Opaque Drawer) */
-    .sidebar {
-      position: sticky;
-      top: var(--nav-height);
-      height: calc(100vh - var(--nav-height));
-      overflow-y: auto;
-      padding: 1.5rem 1rem 2rem 1.25rem;
-      border-right: 1px solid var(--border-subtle);
-      background: var(--bg-primary);
-      transition: transform var(--transition-smooth), background-color var(--transition-smooth);
     }
 
     .doc-section {
@@ -731,54 +757,115 @@
        6. INTERACTIVE WINDOWS CMD TERMINAL SIMULATOR
        ========================================================================== */
     .terminal-card {
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius-md);
       overflow: hidden;
       border: 1px solid var(--border-strong);
-      background: #070707;
+      background: #0c0c0c;
       box-shadow: var(--shadow-md);
       margin-top: 1rem;
     }
 
-    .terminal-topbar {
+    .win-titlebar {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      height: 36px;
+      background: #181818;
+      border-bottom: 1px solid #262626;
+      user-select: none;
+    }
+
+    .win-titlebar-left {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      padding-left: 0.75rem;
+    }
+
+    .win-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      height: 100%;
+      padding: 0 0.85rem 0 0.55rem;
+      background: #0c0c0c;
+      border-top-left-radius: 6px;
+      border-top-right-radius: 6px;
+      margin-top: 4px;
+      height: calc(100% - 4px);
+      border: 1px solid #262626;
+      border-bottom: none;
+      min-width: 0;
+    }
+
+    .win-cmd-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 14px;
+      border-radius: 2px;
+      background: #050505;
+      border: 1px solid #525252;
+      color: #f5f5f5;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .terminal-title {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #e5e5e5;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .win-caption-controls {
+      display: flex;
+      align-items: stretch;
+      flex-shrink: 0;
+    }
+
+    .win-caption-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 100%;
+      color: #a3a3a3;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .win-caption-btn:hover {
+      background: #2a2a2a;
+      color: #ffffff;
+    }
+
+    .win-caption-btn.win-close:hover {
+      background: #c42b1c;
+      color: #ffffff;
+    }
+
+    .terminal-toolbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
-      padding: 0.75rem 1rem;
-      background: #121212;
+      gap: 0.65rem;
+      padding: 0.6rem 1rem;
+      background: #111111;
       border-bottom: 1px solid #222222;
     }
 
-    .terminal-window-meta {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      min-width: 0;
-    }
-
-    .window-dots {
-      display: flex;
-      gap: 0.4rem;
-      flex-shrink: 0;
-    }
-
-    .window-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-    }
-    .dot-red { background: #ef4444; }
-    .dot-yellow { background: #f59e0b; }
-    .dot-green { background: #10b981; }
-
-    .terminal-title {
+    .terminal-toolbar-hint {
       font-family: var(--font-mono);
-      font-size: 0.76rem;
-      color: #a3a3a3;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      font-size: 0.75rem;
+      color: #737373;
     }
 
     .terminal-controls {
@@ -1226,6 +1313,7 @@
     .toc-sidebar {
       position: sticky;
       top: var(--nav-height);
+      align-self: start;
       height: calc(100vh - var(--nav-height));
       padding: 2.25rem 1.25rem 2rem 0.5rem;
       overflow-y: auto;
@@ -1400,7 +1488,7 @@
         padding: 1rem;
       }
 
-      .terminal-topbar {
+      .terminal-toolbar {
         flex-direction: column;
         align-items: flex-start;
       }
@@ -1443,7 +1531,7 @@
         </button>
         <a href="#overview" class="brand">
           <span class="brand-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
               <path d="m9 12 2 2 4-4"></path>
             </svg>
@@ -1454,6 +1542,14 @@
       </div>
 
       <div class="nav-right">
+        <a href="https://github.com/MMSSB/windows-org-policy-remover" target="_blank" rel="noopener noreferrer" class="nav-btn star-btn" aria-label="Star MMSSB/windows-org-policy-remover on GitHub" title="Star this repository on GitHub">
+          <svg class="star-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span class="nav-btn-label-hide">Star</span>
+          <span class="star-count-pill" data-star-count>—</span>
+        </a>
+
         <a href="https://github.com/MMSSB/windows-org-policy-remover" target="_blank" rel="noopener noreferrer" class="nav-btn" aria-label="View GitHub Repository">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
@@ -1461,13 +1557,13 @@
           <span class="nav-btn-label-hide">GitHub</span>
         </a>
 
-        <a href="https://github.com/MMSSB/windows-org-policy-remover/releases/latest/download/Remove_Org_Policies.bat" class="nav-btn nav-btn-primary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <a href="https://github.com/MMSSB/windows-org-policy-remover/releases/latest/download/Remove_Org_Policies.bat" class="nav-btn nav-btn-primary" aria-label="Download Latest Release" title="Download Latest Release">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="7 10 12 15 17 10"></polyline>
             <line x1="12" y1="15" x2="12" y2="3"></line>
           </svg>
-          <span>Download <span class="nav-btn-label-hide">Release</span></span>
+          <span class="nav-btn-label-hide">Download Release</span>
         </a>
 
         <button class="nav-btn theme-toggle" id="themeToggle" aria-label="Toggle color theme" title="Switch Dark / Light Theme">
@@ -1595,6 +1691,14 @@
             </svg>
             View on GitHub
           </a>
+
+          <a href="https://github.com/MMSSB/windows-org-policy-remover" target="_blank" rel="noopener noreferrer" class="btn-hero btn-hero-secondary star-btn" aria-label="Star repository on GitHub">
+            <svg class="star-icon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            <span>Star on GitHub</span>
+            <span class="star-count-pill" data-star-count>—</span>
+          </a>
         </div>
 
         <div class="callout callout-danger" role="alert">
@@ -1623,15 +1727,34 @@
         </p>
 
         <div class="terminal-card">
-          <div class="terminal-topbar">
-            <div class="terminal-window-meta">
-              <div class="window-dots" aria-hidden="true">
-                <span class="window-dot dot-red"></span>
-                <span class="window-dot dot-yellow"></span>
-                <span class="window-dot dot-green"></span>
+          <div class="win-titlebar">
+            <div class="win-titlebar-left">
+              <div class="win-tab">
+                <span class="win-cmd-badge" aria-hidden="true">C:\</span>
+                <span class="terminal-title">Administrator: Command Prompt — Remove_Org_Policies.bat</span>
               </div>
-              <span class="terminal-title">Administrator: Windows &amp; Browser Organization Policy Scanner</span>
             </div>
+            <div class="win-caption-controls" aria-hidden="true">
+              <span class="win-caption-btn" title="Minimize">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2">
+                  <line x1="0" y1="5" x2="10" y2="5"></line>
+                </svg>
+              </span>
+              <span class="win-caption-btn" title="Maximize">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2">
+                  <rect x="0.6" y="0.6" width="8.8" height="8.8"></rect>
+                </svg>
+              </span>
+              <span class="win-caption-btn win-close" title="Close">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2">
+                  <line x1="0.5" y1="0.5" x2="9.5" y2="9.5"></line>
+                  <line x1="9.5" y1="0.5" x2="0.5" y2="9.5"></line>
+                </svg>
+              </span>
+            </div>
+          </div>
+          <div class="terminal-toolbar">
+            <span class="terminal-toolbar-hint">Interactive CMD Sandbox</span>
             <div class="terminal-controls">
               <button class="term-btn term-btn-accent" id="btnSimScan">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -2579,6 +2702,32 @@ gpupdate /force</pre>
 
       window.addEventListener("scroll", updateActiveLinks, { passive: true });
       updateActiveLinks();
+
+      /* ----------------------------------------------------------------------
+         9. LIVE GITHUB STAR COUNT FETCHER
+         ---------------------------------------------------------------------- */
+      const starBadges = document.querySelectorAll("[data-star-count]");
+      function formatStarCount(num) {
+        if (typeof num !== "number" || isNaN(num)) return "0";
+        if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+        return String(num);
+      }
+
+      fetch("https://api.github.com/repos/MMSSB/windows-org-policy-remover", {
+        headers: { Accept: "application/vnd.github.v3+json" }
+      })
+        .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+        .then((data) => {
+          const formatted = formatStarCount(data.stargazers_count);
+          starBadges.forEach((badge) => {
+            badge.textContent = formatted;
+          });
+        })
+        .catch(() => {
+          starBadges.forEach((badge) => {
+            badge.textContent = "0";
+          });
+        });
     })();
   </script>
 </body>
